@@ -2,21 +2,22 @@
 r"""
 Fast 20 fps comma2k19 (MIT) asset builder for vle/trans-odometry-track-001.
 
-Run in local PowerShell:
-  $env:HF_ENDPOINT="https://hf-mirror.com"
-  C:\Users\16004\AppData\Local\Programs\Python\Python310\python.exe -X utf8 F:\vision-last-exam\设计的三道题\trans-odometry-track-001\authoring\build_task_assets.py
+Run from the task's authoring/ directory:
+  export VLE_COMMA2K19_DIR=<comma2k19-cache>   # local cache, outside the repo
+  export HF_ENDPOINT=https://huggingface.co     # optional mirror override
+  VLE_PICK=cand_01,cand_02,cand_05 python -X utf8 build_task_assets.py build
+
+Source data: Hugging Face dataset `commaai/comma2k19` (MIT, see ../NOTICE). The script
+downloads into <comma2k19-cache> only the `global_pose/frame_positions` files and the
+`video.hevc` files of the selected 1-minute segments.
 
 What this script does:
-1. Lists files in Hugging Face dataset `commaai/comma2k19` (Chunk_1..Chunk_3) or downloads
-   only tiny `global_pose/frame_positions` files (~30 KB each) into F:\\vle_comma2k19\\.
-2. Converts ECEF (X, Y, Z) -> local tangent-plane ENU (East, North), computes total turning
-   angle & geometric complexity, and automatically selects the 4 curviest, most distinct
-   1-minute driving segments (skipping straight highway segments).
-3. Downloads ONLY the 4 selected native 20 fps `video.hevc` files (~25 MB each, ~100 MB total!)
-   and concatenates 3 of them (each after a black "Drive k" title card) into environment/assets/input.mp4.
-4. Renders 12 crisp 768x768 candidate track maps (4 true + 4 mirror + 4 affine-perturbed,
-   randomly rotated 0..360 deg, no start markers, no text) into environment/assets/map_01..08.png,
-   plus a scratch preview sheet and tests/gt.json + solution/solve.sh.
+1. Converts ECEF frame_positions -> local ENU, scores candidate segments by curvature,
+   turn chirality and GNSS jumps/stops.
+2. Transcodes the 3 picked native 20 fps segments to silent H.264 and concatenates them
+   (each after a 1 s black "Drive k" card) into environment/assets/input.mp4.
+3. Renders 8 randomly rotated 768x768 maps (3 true + 3 proportion-warped + 2 mirrored)
+   into environment/assets/map_01..08.png, plus tests/gt.json and solution/solve.sh.
 """
 
 import io
@@ -40,7 +41,11 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-RAW_ROOT = Path(r"F:\vle_comma2k19")
+# Local cache of commaai/comma2k19 downloads (Hugging Face); keep it outside the repo.
+_raw_env = os.environ.get("VLE_COMMA2K19_DIR")
+if not _raw_env:
+    raise SystemExit("set VLE_COMMA2K19_DIR to a local cache directory for commaai/comma2k19")
+RAW_ROOT = Path(_raw_env)
 TASK_DIR = Path(__file__).resolve().parent.parent
 INPUTS_DIR = TASK_DIR / "environment" / "assets"
 TESTS_DIR = TASK_DIR / "tests"

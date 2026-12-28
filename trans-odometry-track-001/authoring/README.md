@@ -32,10 +32,13 @@
 
 ## 复现
 
-原始数据缓存在仓库外（`F:\vle_comma2k19`，含 `candidates/`、`_cache/`、`design_report.json`），不提交到 Git。
+原始数据缓存在仓库外的 `<comma2k19-cache>` 目录（含 `candidates/`、`_cache/`、`design_report.json`），不提交到 Git。
 
 ```bash
 cd authoring
+# <comma2k19-cache>：本地缓存目录，脚本自动从 Hugging Face commaai/comma2k19 下载所需的
+# global_pose/frame_positions 与选中片段的 video.hevc
+export VLE_COMMA2K19_DIR=<comma2k19-cache>
 VLE_PICK=cand_01,cand_02,cand_05 python build_task_assets.py build   # 重建 input.mp4、8 张图、tests/gt.json、solution/solve.sh
 ```
 

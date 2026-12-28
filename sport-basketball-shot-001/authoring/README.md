@@ -33,10 +33,12 @@
 
 ## 5. 复现命令
 ```bash
+# <raw-dir>：仓库外的本地目录，存放第 2 节所列 YouTube 原片（1920x1080 @ 59.94 fps），
+# 文件名为视频 ID：O61QHq3_8R4.mp4、lFrv2Ea_edM.mp4（与 annotations.csv 的 source_file 一致）
 python -X utf8 authoring/build_input_video.py \
-  --raw-dir F:/vle_raw_basketball \
-  --out-full-dir F:/vle_raw_basketball/final_6_full \
-  --out-trunc-dir F:/vle_raw_basketball/final_6_truncated \
+  --raw-dir <raw-dir> \
+  --out-full-dir <raw-dir>/final_6_full \
+  --out-trunc-dir <raw-dir>/final_6_truncated \
   --seed 20260420
 ```
 
